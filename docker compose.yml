@@ -1,0 +1,34 @@
+# pulseproxy/docker-compose.yml
+version: '3.8'
+
+services:
+  # Mock Backend Server 1
+  backend1:
+    build: .
+    command: python src/mock_backend.py
+    environment:
+      - SERVER_NAME=App-Server-Alpha
+      - PORT=8081
+    ports:
+      - "8081:8081"
+
+  # Mock Backend Server 2
+  backend2:
+    build: .
+    command: python src/mock_backend.py
+    environment:
+      - SERVER_NAME=App-Server-Beta
+      - PORT=8082
+    ports:
+      - "8082:8082"
+
+  # PulseProxy Load Balancer
+  pulseproxy:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+    depends_on:
+      - backend1
+      - backend2
